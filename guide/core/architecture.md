@@ -48,7 +48,7 @@ Claude Code is the product you run in a terminal, an IDE or the desktop app. The
 
 2. **Built-in and extensible tools**: Claude Code provides file editing, shell access, search, sub-agents and other built-in capabilities. The available set varies by version, model and configuration; the [tools reference](https://code.claude.com/docs/en/tools-reference) is the current inventory.
 
-   **Search Strategy Evolution**: Early Claude Code versions experimented with RAG using Voyage embeddings for semantic code search. Anthropic switched to grep-based (ripgrep) agentic search after internal benchmarks showed superior performance with lower operational complexity: no index sync required, no security liabilities from external embedding providers. This "Search, Don't Index" philosophy trades latency/tokens for simplicity/security. Community plugins (ast-grep for AST patterns) and MCP servers (Serena for symbols, grepai for RAG) available for specialized needs.
+   **<span id="search-strategy-evolution">Search Strategy Evolution</span>**: Early Claude Code versions experimented with RAG using Voyage embeddings for semantic code search. Anthropic switched to grep-based (ripgrep) agentic search after internal benchmarks showed superior performance with lower operational complexity: no index sync required, no security liabilities from external embedding providers. This "Search, Don't Index" philosophy trades latency/tokens for simplicity/security. Community plugins (ast-grep for AST patterns) and MCP servers (Serena for symbols, grepai for RAG) available for specialized needs.
 
    *Source*: [Latent Space podcast](https://www.latent.space/p/claude-code) (May 2025), ast-grep documentation
 
@@ -294,7 +294,7 @@ Use this checklist to verify you understand Claude Code's full surface area. Eac
 
 - [ ] **Per-Task Model Selection**: Dynamic model switching mid-session
   - `/model opus|sonnet|haiku` on task boundaries
-  - See: [Section 10 Cost Optimization](#10-claude-code-vs-alternatives)
+  - See: [Model selection](../ultimate-guide.md#25-model-selection--thinking-guide)
 
 - [ ] **MCP Protocol Integration**: Model Context Protocol for tool extensions
   - Context7, Sequential, Serena, Playwright, etc.
@@ -306,7 +306,7 @@ Use this checklist to verify you understand Claude Code's full surface area. Eac
 
 - [ ] **Session Memory**: Persistent context across sessions
   - CLAUDE.md, memory files, project state
-  - See: [Section 8 Session Persistence](#8-session-persistence)
+  - See: [Section 9 Session Persistence](#9-session-persistence)
 
 **Onboarding Tip**: If you haven't explored all 11 capabilities, you're likely missing productivity opportunities. Focus on the unchecked items above.
 
@@ -524,7 +524,7 @@ Recent research and practitioner observations confirm **quality degradation with
 | **85%** | Manual handoff recommended | Prevent auto-compact degradation |
 | **95%** | Force handoff | Severe quality degradation |
 
-**User control**: Use `/compact` manually to trigger summarization at logical breakpoints, or use **session handoffs** (see [Session Handoffs](#session-handoffs)) to preserve intent over compressed history.
+**User control**: Use `/compact` manually to trigger summarization at logical breakpoints, or use **session handoffs** (see [Session Handoff Pattern](../ultimate-guide.md#session-handoff-pattern)) to preserve intent over compressed history.
 
 The [Context compaction](./ai-design-patterns.md#context-compaction) card in AI Design Patterns lists what Claude Code re-injects after a compaction and what survives only as the summary.
 
@@ -571,13 +571,14 @@ A separate degradation mode that does not depend on context size: repeated tool 
 
 This is distinct from compaction drift. Compaction addresses context *size*; failure re-injection addresses context *quality* within a bounded window.
 
-**Pattern**: re-inject the core task instruction on every command failure, not just after `/compact`. A `PostToolUse` hook can prefix retried prompts with a condensed version of the original task and constraints:
+**Pattern**: re-inject the core task instruction on every command failure, not just after `/compact`. A `PostToolUseFailure` hook (`PostToolUse` only fires when the tool call succeeds) can feed Claude a condensed version of the original task and constraints. Hook input arrives as JSON on stdin, and exit code 2 shows stderr to Claude:
 
 ```bash
-# PostToolUse hook: re-inject intent after failures
-if [[ "$CLAUDE_TOOL_EXIT_CODE" != "0" ]]; then
-  echo "REMINDER: The current task is: $ORIGINAL_TASK_SUMMARY. Ignore the above error if non-blocking and continue toward that goal."
-fi
+# PostToolUseFailure hook: re-inject intent after failures
+INPUT=$(cat)
+TOOL=$(echo "$INPUT" | jq -r '.tool_name')
+echo "REMINDER: $TOOL failed. The current task is: $ORIGINAL_TASK_SUMMARY. Ignore the above error if non-blocking and continue toward that goal." >&2
+exit 2
 ```
 
 Source: [Nick Tune, Workflow DSL: Domain-Driven Claude Code Workflows](https://nick-tune.me/blog/2026-03-01-workflow-dsl-domain-driven-claude-code-workflows/) (2026-03-01)
@@ -1664,7 +1665,7 @@ Three API-level features that architects must understand for production systems:
 
 ### Message Batches API
 
-The Batches API submits up to 100 messages in a single HTTP request and processes them asynchronously within a 24-hour window. The cost is 50% of the synchronous rate: same quality, half the price, at the cost of latency.
+The Batches API accepts up to 100,000 message requests or 256 MB per batch and processes them asynchronously within a 24-hour window. The cost is 50% of the synchronous rate: same quality, half the price, at the cost of latency.
 
 **When to use it:**
 

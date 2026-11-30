@@ -324,7 +324,7 @@ Strict iteration: 2 weeks max per feature.
 |------|------|----------|------------|
 | **TDD** | Red-Green-Refactor | Quality code | ⭐⭐⭐ Core workflow |
 | **Eval-Driven** | Evals for LLM outputs | AI products | ⭐⭐⭐ Agents |
-| **Multi-Agent** | Orchestrate sub-agents | Complex tasks | ⭐⭐⭐ Task tool |
+| **Multi-Agent** | Orchestrate sub-agents | Complex tasks | ⭐⭐⭐ Agent tool |
 
 **TDD (Test-Driven Development)**: The classic cycle:
 1. **Red**: Write failing test
@@ -651,4 +651,4 @@ These are starting combinations, not measured productivity gains. Add a method w
 - [workflows/spec-first.md](../workflows/spec-first.md): spec-first development
 - [workflows/plan-driven.md](../workflows/plan-driven.md): using /plan mode
 - [workflows/iterative-refinement.md](../workflows/iterative-refinement.md): refinement loops
-- [ultimate-guide.md#912](../ultimate-guide.md): Section 9.12 summary
+- [Git best practices and workflows](../ultimate-guide.md#912-git-best-practices--workflows): Section 9.12 summary

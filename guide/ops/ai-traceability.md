@@ -803,9 +803,11 @@ This PreToolUse hook writes a structured log to `.claude/logs/activity-{date}.js
 LOG_DIR="${HOME}/.claude/logs"
 mkdir -p "$LOG_DIR"
 
-TOOL_NAME="${CLAUDE_TOOL_NAME:-unknown}"
-TOOL_INPUT="${CLAUDE_TOOL_INPUT:-{}}"
-SESSION_ID="${CLAUDE_SESSION_ID:-unknown}"
+# Hook input arrives as JSON on stdin
+INPUT=$(cat)
+TOOL_NAME=$(echo "$INPUT" | jq -r '.tool_name // "unknown"')
+TOOL_INPUT=$(echo "$INPUT" | jq -c '.tool_input // {}')
+SESSION_ID=$(echo "$INPUT" | jq -r '.session_id // "unknown"')
 DATE=$(date +%Y-%m-%d)
 
 echo "{\"timestamp\":\"$(date -u +%FT%TZ)\",\"session_id\":\"${SESSION_ID}\",\"tool\":\"${TOOL_NAME}\",\"input\":${TOOL_INPUT},\"user\":\"$(whoami)\",\"repo\":\"$(git rev-parse --show-toplevel 2>/dev/null)\"}" \
@@ -908,7 +910,7 @@ The session logger captures tool calls at the Claude Code level. It does not rec
 ### In this guide
 
 - [AI Design Patterns: Event Sourcing](../core/ai-design-patterns.md#event-sourcing): what a session transcript records, and what it cannot rebuild
-- [Git Workflow](#git-workflow): Claude Code's default Co-Authored-By behavior
+- [Co-authored-by attribution](#31-co-authored-by-claude-code-default): Claude Code's default Co-Authored-By behavior
 - [Learning with AI](../roles/learning-with-ai.md#the-vibe-coding-trap): why understanding AI code matters
 - [Security Hardening](../security/security-hardening.md): protecting against prompt injection and other attacks
 

@@ -48,14 +48,14 @@ The orchestrator reads rules files, parses `paths:` frontmatter glob patterns, m
 
 ### Pattern 5: Handoff triad with merge semantics
 
-**Guide section**: [Session Handoff Pattern](../ultimate-guide.md#session-handoff-pattern) and templates at `examples/commands/handoff/`
+**Guide section**: [Session Handoff Pattern](../ultimate-guide.md#session-handoff-pattern) and templates at `examples/skills/handoff-create/`, `handoff-resume/` and `handoff-update/`
 **Source**: `.claude/commands/create-handoff.md`, `resume-handoff.md`, `update-handoff.md`
 
 A three-command protocol for session continuity: `create-handoff` initializes a structured document, `update-handoff` applies section-specific merge rules (append-only for work log, replace for status), and `resume-handoff` loads the latest document into context.
 
 ### Pattern 6: Recipe template with context validation checkpoints
 
-**Guide section**: [Skill Design Patterns](./skill-design-patterns.md#recipe-template-and-context-validation-checkpoints) and template at `examples/commands/recipe-template.md`
+**Guide section**: [Skill Design Patterns](./skill-design-patterns.md) and template at `examples/skills/recipe-template/SKILL.md`
 **Source**: recurring pattern across Packmind command files
 
 A command template structure where a "Context Validation Checkpoints" section lists preconditions Claude must verify before executing the recipe steps. Reduces errors caused by missing context or wrong environment.
@@ -119,7 +119,7 @@ DiffMem is documented as a case study in [memory-systems.md §3.7](memory-system
 **Host**: Bruno Soulez
 **License**: Editorial citation (no code)
 
-IFTTD is a French tech podcast (360+ episodes, 2020-2026) covering practical software engineering. Selected transcripts informed the guide, with six public-transcript additions checked on September 9, 2026: episodes 362, 363, 364, 371, 372 and 373. The [2025-2026 season synthesis](https://bilan.ifttd.io/) helped identify these additions. Practitioner Insights uses English paraphrases attributed by episode; the synthesis and its underlying episodes are not independent evidence.
+IFTTD is a French tech podcast (360+ episodes, 2020-2026) covering practical software engineering. Selected transcripts informed the guide, with six public-transcript additions checked on September 9, 2026: episodes 362, 363, 364, 371, 372 and 373. The [2025-2026 season synthesis](https://web.archive.org/web/20260911121625/https://bilan.ifttd.io/) (archived copy; the site went offline in November 2026) helped identify these additions. Practitioner Insights uses English paraphrases attributed by episode; the synthesis and its underlying episodes are not independent evidence.
 
 ### Sections drawing on IFTTD
 
